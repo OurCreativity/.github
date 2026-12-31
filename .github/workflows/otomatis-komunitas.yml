@@ -1,0 +1,110 @@
+# Dipakai bersama oleh semua repo OC Koding. Ganti teksnya di sini, semua repo ikut.
+#
+# Alur ini jalan lewat pull_request_target supaya bisa membalas PR dari fork.
+# Karena itu, jangan pernah mengambil atau menjalankan kode dari PR di sini.
+name: Otomatis komunitas
+
+on:
+  workflow_call:
+    inputs:
+      sapaan_issue:
+        type: string
+        default: |
+          Halo, makasih sudah buka issue pertamamu di sini!
+
+          Maintainer akan membalas di halaman ini. Kalau ada yang ketinggalan, tinggal tambah di komentar.
+
+          - Mau ngerjain sendiri? Bilang di sini, terus baca [panduan kontribusi](https://github.com/OurCreativity/.github/blob/main/CONTRIBUTING.md).
+          - Mau nanya hal lain? Buka topik di [Discussions](https://github.com/orgs/OurCreativity/discussions).
+      sapaan_pr:
+        type: string
+        default: |
+          Halo, makasih buat pull request pertamamu di sini!
+
+          Yang terjadi setelah ini:
+
+          1. Kalau repo ini punya tes otomatis, tesnya jalan setelah maintainer mengizinkan.
+          2. Kalau ada yang merah, klik **Details** buat lihat pesannya. Perbaiki di branch yang sama, PR ini ikut berubah sendiri.
+          3. Maintainer mengecek, lalu menyetujui atau kasih masukan.
+
+          Bingung di tengah jalan? Tanya aja di komentar.
+      pesan_sepi:
+        type: string
+        default: |
+          Issue ini masih butuh info tambahan dan belum ada balasan lebih dari tiga minggu. Kalau tetap sepi, minggu depan ditutup otomatis.
+
+          Masih mengalami masalahnya? Balas di sini, nanti nggak jadi ditutup.
+      pesan_tutup:
+        type: string
+        default: |
+          Ditutup dulu karena info yang dibutuhkan belum ada. Kalau sudah ada, balas di sini dan minta dibuka lagi.
+
+permissions: {}
+
+jobs:
+  sapa:
+    name: Sapa kontributor baru
+    if: >-
+      github.event.sender.type != 'Bot' && github.event.action == 'opened' &&
+      (github.event_name == 'issues' || github.event_name == 'pull_request_target')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/first-interaction@v3
+        with:
+          issue_message: ${{ inputs.sapaan_issue }}
+          pr_message: ${{ inputs.sapaan_pr }}
+
+  label:
+    name: Label dari file yang diubah
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      # Aturannya ada di .github/labeler.yml masing-masing repo.
+      - uses: actions/labeler@v7
+
+  sudah-dibalas:
+    name: Lepas label butuh info
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+      github.event.comment.user.id == github.event.issue.user.id &&
+      contains(github.event.issue.labels.*.name, 'butuh info')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - run: gh issue edit "$NOMOR" --remove-label "butuh info" --remove-label "sepi"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOMOR: ${{ github.event.issue.number }}
+
+  sepi:
+    name: Tutup issue yang nggak dibalas
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      # Cuma menyentuh issue berlabel "butuh info". PR nggak pernah ditutup.
+      # 23 hari sampai diingatkan + 7 hari sampai ditutup = 30 hari.
+      - uses: actions/stale@v11
+        with:
+          only-issue-labels: butuh info
+          days-before-issue-stale: 23
+          days-before-issue-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: sepi
+          stale-issue-message: ${{ inputs.pesan_sepi }}
+          close-issue-message: ${{ inputs.pesan_tutup }}
