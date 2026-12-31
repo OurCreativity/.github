@@ -1,6 +1,7 @@
 # Dipakai bersama oleh semua repo OC Koding. Ganti teksnya di sini, semua repo ikut.
 #
-# Alur ini jalan lewat pull_request_target supaya bisa membalas PR dari fork.
+# PR ditangani dua tahap: alur "PR masuk" jalan tanpa izin apa pun, lalu alur ini
+# menyusul lewat workflow_run dengan izin menulis komentar dan label.
 # Karena itu, jangan pernah mengambil atau menjalankan kode dari PR di sini.
 name: Otomatis komunitas
 
@@ -42,34 +43,62 @@ on:
 permissions: {}
 
 jobs:
-  sapa:
-    name: Sapa kontributor baru
-    if: >-
-      github.event.sender.type != 'Bot' && github.event.action == 'opened' &&
-      (github.event_name == 'issues' || github.event_name == 'pull_request_target')
+  sapa-issue:
+    name: Sapa pembuka issue pertama
+    if: github.event_name == 'issues' && github.event.sender.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
-      pull-requests: write
+      pull-requests: read
     steps:
       - uses: actions/first-interaction@v3
         with:
           issue_message: ${{ inputs.sapaan_issue }}
           pr_message: ${{ inputs.sapaan_pr }}
 
-  label:
-    name: Label dari file yang diubah
-    if: github.event_name == 'pull_request_target'
+  pr:
+    name: Label dan sapaan PR
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       issues: write
       pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
+      - name: Cari nomor PR
+        id: pr
+        env:
+          PEMILIK: ${{ github.event.workflow_run.head_repository.owner.login }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          nomor=$(gh api -X GET "repos/$GH_REPO/pulls" -f state=open -f head="$PEMILIK:$BRANCH" --jq '.[0].number // empty')
+          echo "nomor=$nomor" >> "$GITHUB_OUTPUT"
+
       # Aturannya ada di .github/labeler.yml masing-masing repo.
       - uses: actions/labeler@v7
+        if: steps.pr.outputs.nomor
+        with:
+          pr-number: ${{ steps.pr.outputs.nomor }}
+
+      - name: Sapa kalau ini PR pertamanya
+        if: steps.pr.outputs.nomor
+        env:
+          NOMOR: ${{ steps.pr.outputs.nomor }}
+          SAPAAN: ${{ inputs.sapaan_pr }}
+          TANDA: "<!-- sapaan-pr-pertama -->"
+        run: |
+          read -r penulis jenis < <(gh api "repos/$GH_REPO/pulls/$NOMOR" --jq '"\(.user.login) \(.user.type)"')
+          [ "$jenis" = "Bot" ] && exit 0
+          sebelumnya=$(gh pr list --state all --author "$penulis" --limit 100 --json number --jq "[.[] | select(.number < $NOMOR)] | length")
+          [ "$sebelumnya" -gt 0 ] && exit 0
+          sudah=$(gh api --paginate "repos/$GH_REPO/issues/$NOMOR/comments" --jq ".[] | select(.body | startswith(\"$TANDA\")) | .id")
+          [ -n "$sudah" ] && exit 0
+          printf '%s\n%s' "$TANDA" "$SAPAAN" | gh pr comment "$NOMOR" --body-file -
 
   sudah-dibalas:
     name: Lepas label butuh info
