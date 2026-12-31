@@ -1,0 +1,24 @@
+body:
+  - type: input
+    id: tautan
+    attributes:
+      label: Tautan karyamu
+      placeholder: https://
+  - type: textarea
+    id: cerita
+    attributes:
+      label: Ini apa, dan kenapa kamu bikin?
+      description: Belum selesai juga boleh. Tambah gambar atau video kalau ada.
+    validations:
+      required: true
+  - type: dropdown
+    id: masukan
+    attributes:
+      label: Mau dikasih masukan?
+      options:
+        - Mau, soal apa saja
+        - Mau, soal kodenya
+        - Mau, soal tampilannya
+        - Cuma mau pamer
+    validations:
+      required: true

@@ -1,0 +1,45 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Buat kamu yang mau projeknya ada di GitHub OC Koding. Projekmu tetap karyamu, dan kamu yang jadi maintainer-nya.
+  - type: input
+    id: nama
+    attributes:
+      label: Nama projek
+    validations:
+      required: true
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Projek ini membantu siapa, untuk apa?
+    validations:
+      required: true
+  - type: dropdown
+    id: tahap
+    attributes:
+      label: Sudah sampai mana?
+      options:
+        - Baru ide
+        - Sudah ada kodenya, belum bisa dipakai
+        - Sudah bisa dipakai
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Tautan repo, kalau sudah ada
+      placeholder: https://github.com/
+  - type: textarea
+    id: bantuan
+    attributes:
+      label: Butuh bantuan apa dari komunitas?
+  - type: checkboxes
+    id: setuju
+    attributes:
+      label: Sebelum diajukan
+      options:
+        - label: Ini buatanku, atau aku punya izin dari pembuatnya.
+          required: true
+        - label: Aku mau projeknya pakai lisensi terbuka, misalnya MIT.
+          required: true

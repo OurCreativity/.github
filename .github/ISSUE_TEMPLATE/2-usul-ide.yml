@@ -1,0 +1,25 @@
+name: Usul ide
+description: Fitur baru atau perbaikan untuk projek ini.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah apa yang mau dibereskan?
+      description: Ceritakan kejadiannya. Ini lebih membantu daripada langsung ke solusi.
+      placeholder: Tiap kali aku ..., aku harus ...
+    validations:
+      required: true
+  - type: textarea
+    id: usul
+    attributes:
+      label: Usulmu gimana?
+      description: Boleh gambar, contoh perintah, atau contoh dari aplikasi lain.
+    validations:
+      required: true
+  - type: checkboxes
+    id: bantu
+    attributes:
+      label: Mau ikut mengerjakan?
+      options:
+        - label: Mau, tapi aku mungkin butuh arahan.

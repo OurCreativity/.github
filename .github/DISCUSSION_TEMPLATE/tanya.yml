@@ -1,0 +1,16 @@
+body:
+  - type: markdown
+    attributes:
+      value: Nanya hal dasar itu wajar. Cari dulu sebentar, siapa tahu sudah pernah dijawab.
+  - type: textarea
+    id: pertanyaan
+    attributes:
+      label: Apa yang mau kamu tanyakan?
+      description: Sertakan kode atau pesan error-nya sebagai teks kalau ada.
+    validations:
+      required: true
+  - type: textarea
+    id: sudah-coba
+    attributes:
+      label: Sudah coba apa saja?
+      description: Belum coba apa-apa juga boleh, tulis saja.

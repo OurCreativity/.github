@@ -6,6 +6,11 @@ Repo ini mengatur tampilan [halaman organisasi OC Koding](https://github.com/Our
 |:--|:--|
 | [`profile/README.md`](profile/README.md) | Teks di halaman depan organisasi |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Panduan kontribusi untuk repo yang belum punya panduan sendiri |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Kode etik dan cara melapor |
+| [`PERAN.md`](PERAN.md) | Siapa bisa apa, dan cara naik peran |
+| [`SUPPORT.md`](SUPPORT.md) | Ke mana harus nanya |
+| [`SECURITY.md`](SECURITY.md) | Cara lapor celah keamanan |
+| [`.github/`](.github) | Formulir issue, formulir diskusi, dan template pull request |
 | [`assets/`](assets) | Avatar, banner, dan gambar tiap projek |
 
 ## Warna

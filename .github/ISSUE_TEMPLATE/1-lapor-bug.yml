@@ -1,0 +1,42 @@
+name: Lapor bug
+description: Ada yang error atau hasilnya nggak sesuai.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Makasih sudah lapor. Isi sebisanya, nanti kita lengkapi bareng. English is fine too.
+
+        Kalau ini celah keamanan, jangan lapor di sini. Pakai tab **Security**, lalu **Report a vulnerability**.
+  - type: textarea
+    id: kejadian
+    attributes:
+      label: Apa yang terjadi?
+      description: Tempel pesan error sebagai teks kalau ada. Hapus dulu token, password, atau data pribadi.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Gimana cara mengulanginya?
+      placeholder: |
+        1. Jalankan ...
+        2. Buka ...
+        3. Muncul ...
+    validations:
+      required: true
+  - type: textarea
+    id: harapan
+    attributes:
+      label: Harusnya gimana?
+  - type: input
+    id: perangkat
+    attributes:
+      label: Perangkat dan versi
+      placeholder: Windows 11, Python 3.12
+  - type: checkboxes
+    id: bantu
+    attributes:
+      label: Mau coba perbaiki sendiri?
+      options:
+        - label: Mau, tapi aku mungkin butuh arahan.
