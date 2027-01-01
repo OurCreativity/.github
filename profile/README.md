@@ -4,6 +4,10 @@
 
 **[Gabung di koding.ourcreativity.id](https://koding.ourcreativity.id)** atau lihat kegiatannya di [@oc.koding](https://www.instagram.com/oc.koding).
 
+## Baru mulai?
+
+**[Ikuti roadmap belajar](https://github.com/OurCreativity/roadmap)**. Ada tiga tahap: kenalan dengan GitHub, dasar Python, lalu bikin projek mini. Tugasnya dicek otomatis, dan nggak ada tenggat.
+
 ## Projek kita
 
 <a href="https://github.com/OurCreativity/ruas"><img src="https://raw.githubusercontent.com/OurCreativity/.github/main/assets/ruas.png" alt="ruas: tanya isi kodemu." width="100%"></a>
